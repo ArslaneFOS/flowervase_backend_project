@@ -36,9 +36,10 @@ DEBUG = os.environ.get('DEBUG', 'True').lower() in ('1', 'true', 'yes')
 ALLOWED_HOSTS = _env_list('ALLOWED_HOSTS', '*')
 USE_X_FORWARDED_HOST = True
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+DISABLE_CSRF = os.environ.get('DISABLE_CSRF', 'False').lower() in ('1', 'true', 'yes')
 CSRF_TRUSTED_ORIGINS = _env_list(
     'CSRF_TRUSTED_ORIGINS',
-    'http://localhost:8000,http://127.0.0.1:8000,http://0.0.0.0:8000'
+    ''
 )
 
 
@@ -62,11 +63,15 @@ MIDDLEWARE = [
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+if not DISABLE_CSRF:
+    MIDDLEWARE.insert(4, 'django.middleware.csrf.CsrfViewMiddleware')
+else:
+    CSRF_TRUSTED_ORIGINS = []
 
 ROOT_URLCONF = 'flowervase_backend_project.urls'
 
